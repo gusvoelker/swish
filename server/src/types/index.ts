@@ -23,14 +23,24 @@ export interface Market {
   updated_at?: Date;
 }
 
-export interface Alternate {
-  id?: number;
-  player_id: number;
-  stat_type_id: number;
-  line: number;
-  under_odds: number;
-  over_odds: number;
-  push_odds: number;
+export interface MarketWithPlayer extends Market {
+  player_name: string;
+  team_nickname: string;
+  team_abbr: string;
+  position: string;
+  stat_type_name: string;
+}
+
+export interface MarketWithLines extends MarketWithPlayer {
+  low_line: number | null;
+  high_line: number | null;
+}
+
+
+export interface MarketWithOdds extends MarketWithLines {
+  under_odds: number | null;
+  over_odds: number | null;
+  push_odds: number | null;
 }
 
 export interface MarketWithDetails extends Market {
@@ -42,6 +52,16 @@ export interface MarketWithDetails extends Market {
   low_line: number;
   high_line: number;
   is_suspended: boolean;
+}
+
+export interface Alternate {
+  id?: number;
+  player_id: number;
+  stat_type_id: number;
+  line: number;
+  under_odds: number;
+  over_odds: number;
+  push_odds: number;
 }
 
 // JSON file structure types
