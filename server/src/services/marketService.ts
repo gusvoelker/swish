@@ -202,7 +202,7 @@ export class MarketService {
       params.push(filters.statType);
     }
 
-    if (filters.search) {
+    if (filters.search?.trim()) {
       // Added team_abbr to search
       // Will still not show results for things like "GSW - Warriors" since that search combines team names and
       // team abbreviations but leaving that for now
