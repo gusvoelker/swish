@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MarketFilters } from './components/MarketFilters';
+import { MarketStats } from './components/MarketStats';
 import { MarketTable } from './components/MarketTable';
 import { useMarkets } from './hooks/useMarkets';
 import type { Filters } from './types';
@@ -52,6 +53,8 @@ function App() {
           <br />• <strong>Status:</strong> Auto = computed suspension, Manual = user override
         </p>
       </div>
+
+      <MarketStats markets={markets} loading={loading} />
 
       <MarketTable markets={markets} onToggleSuspension={toggleSuspension} loading={loading} />
 
