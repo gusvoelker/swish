@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
+import { useDebounce } from '../hooks/useDebounce';
 import { api } from '../services/api';
 import type { FilterOptions, Filters } from '../types';
 
@@ -14,6 +15,8 @@ export const MarketFilters: React.FC<Props> = ({ filters, onFiltersChange }) => 
     statTypes: [],
     suspensionStatuses: [],
   });
+  const [searchInput, setSearchInput] = useState(filters.search);
+  const debouncedSearch = useDebounce(searchInput, 500);
 
   useEffect(() => {
     const loadFilterOptions = async () => {
@@ -28,6 +31,15 @@ export const MarketFilters: React.FC<Props> = ({ filters, onFiltersChange }) => 
     loadFilterOptions();
   }, []);
 
+  useEffect(() => {
+    if (debouncedSearch !== filters.search) {
+      onFiltersChange({
+        ...filters,
+        search: debouncedSearch,
+      });
+    }
+  }, [debouncedSearch]);
+
   const handleFilterChange = (key: keyof Filters, value: string) => {
     onFiltersChange({
       ...filters,
@@ -40,7 +52,17 @@ export const MarketFilters: React.FC<Props> = ({ filters, onFiltersChange }) => 
       <h3>Filters</h3>
 
       <div className="filters-grid">
-        {/* TODO: Candidate needs to implement player/team search functionality */}
+        {/* Player/Team Search */}
+        <div className="filter-group">
+          <label className="form-label">Search Player/Team:</label>
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Player or team..."
+            className="form-select"
+          />
+        </div>
 
         {/* Position Filter */}
         <div className="filter-group">
