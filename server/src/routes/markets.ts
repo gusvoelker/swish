@@ -33,8 +33,8 @@ router.get('/filterOptions', async (_req, res) => {
 // TODO: Candidate needs to implement this endpoint
 router.put('/:id/suspension', async (req, res) => {
   try {
-    const marketId = parseInt(req.params.id, 10);
-    const { suspended } = req.body;
+    const _marketId = parseInt(req.params.id, 10);
+    const { _suspended } = req.body;
 
     // MISSING IMPLEMENTATION - Candidate task
 

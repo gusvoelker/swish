@@ -40,6 +40,11 @@
           "level": "off"
         }
       },
+      "suspicious": {
+        "noExplicitAny": {
+          "level": "off"
+        }
+      },
       "a11y": "off",
       "style": {
         "useImportType": "error"

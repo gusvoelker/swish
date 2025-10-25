@@ -1,10 +1,9 @@
 import { getPool } from '../config/database';
-import { MarketWithDetails } from '../types';
+import type { MarketWithDetails } from '../types';
 
 const pool = getPool();
 
 export class MarketService {
-
   async getAllMarketsWithDetails(): Promise<MarketWithDetails[]> {
     // Performance could be improved here
     const query = `
@@ -27,14 +26,17 @@ export class MarketService {
     // Calculate low/high lines and suspension status for each market
     const enrichedMarkets = await Promise.all(
       markets.map(async (market) => {
-        const { low_line, high_line } = await this.getLowHighLines(market.player_id, market.stat_type_id);
+        const { low_line, high_line } = await this.getLowHighLines(
+          market.player_id,
+          market.stat_type_id
+        );
         const is_suspended = await this.isMarketSuspended(market);
 
         return {
           ...market,
           low_line: low_line || market.line,
           high_line: high_line || market.line,
-          is_suspended
+          is_suspended,
         };
       })
     );
@@ -42,7 +44,10 @@ export class MarketService {
     return enrichedMarkets;
   }
 
-  async getLowHighLines(playerId: number, statTypeId: number): Promise<{ low_line: number | null, high_line: number | null }> {
+  async getLowHighLines(
+    playerId: number,
+    statTypeId: number
+  ): Promise<{ low_line: number | null; high_line: number | null }> {
     const query = `
       SELECT MIN(line) as low_line, MAX(line) as high_line
       FROM alternates
@@ -54,7 +59,7 @@ export class MarketService {
 
     return {
       low_line: result.low_line,
-      high_line: result.high_line
+      high_line: result.high_line,
     };
   }
 
@@ -74,7 +79,7 @@ export class MarketService {
     const [optimalRows] = await pool.execute(optimalLineQuery, [
       market.player_id,
       market.stat_type_id,
-      market.line
+      market.line,
     ]);
 
     const optimalLineExists = (optimalRows as any[])[0].count > 0;
@@ -95,7 +100,7 @@ export class MarketService {
     const [probRows] = await pool.execute(probabilityQuery, [
       market.player_id,
       market.stat_type_id,
-      market.line
+      market.line,
     ]);
 
     if ((probRows as any[]).length === 0) {
@@ -106,8 +111,8 @@ export class MarketService {
     const hasValidProbability = [
       probabilities.under_odds,
       probabilities.over_odds,
-      probabilities.push_odds
-    ].some(p => p >= 0.4);
+      probabilities.push_odds,
+    ].some((p) => p >= 0.4);
 
     return !hasValidProbability;
   }
@@ -122,7 +127,7 @@ export class MarketService {
   }
 
   // TODO: Candidate needs to implement this method
-  async updateManualSuspension(marketId: number, suspended: boolean): Promise<boolean> {
+  async updateManualSuspension(marketId: number, _suspended: boolean): Promise<boolean> {
     try {
       const query = `
         UPDATE markets
@@ -132,10 +137,10 @@ export class MarketService {
 
       // TODO: Execute the query with the correct parameters
       // Hint: valid suspepension values are 0, 1 or NULL
-      const [result] = await pool.execute(query, [
-        /* TODO: suspended value */,
-        /* TODO: Set updated_at timestamp */,
-        marketId
+      const [_result] = await pool.execute(query, [
+        ,
+        ,
+        /* TODO: suspended value */ /* TODO: Set updated_at timestamp */ marketId,
       ]);
 
       // TODO: Return true if the update was successful, false otherwise
@@ -152,7 +157,6 @@ export class MarketService {
     suspensionStatus?: string;
     search?: string;
   }): Promise<MarketWithDetails[]> {
-
     let query = `
       SELECT
         m.*,
@@ -192,14 +196,17 @@ export class MarketService {
     // Calculate low/high lines and suspension status for each market
     const enrichedMarkets = await Promise.all(
       markets.map(async (market) => {
-        const { low_line, high_line } = await this.getLowHighLines(market.player_id, market.stat_type_id);
+        const { low_line, high_line } = await this.getLowHighLines(
+          market.player_id,
+          market.stat_type_id
+        );
         const is_suspended = await this.isMarketSuspended(market);
 
         return {
           ...market,
           low_line: low_line || market.line,
           high_line: high_line || market.line,
-          is_suspended
+          is_suspended,
         };
       })
     );
@@ -207,7 +214,7 @@ export class MarketService {
     // Apply suspension filter in memory (inefficient)
     if (filters.suspensionStatus) {
       const isSuspended = filters.suspensionStatus === 'suspended';
-      return enrichedMarkets.filter(market => market.is_suspended === isSuspended);
+      return enrichedMarkets.filter((market) => market.is_suspended === isSuspended);
     }
 
     return enrichedMarkets;

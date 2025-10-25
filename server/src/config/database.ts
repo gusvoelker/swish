@@ -5,7 +5,7 @@ dotenv.config({ path: '../../.env' });
 
 export const dbConfig = {
   host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '3306'),
+  port: parseInt(process.env.DB_PORT || '3306', 10),
   user: process.env.DB_USER || 'interview',
   password: process.env.DB_PASSWORD || 'test',
   database: process.env.DB_NAME || 'interview_test',
