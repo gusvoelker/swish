@@ -15,6 +15,7 @@ const calculateStats = (markets: Market[]) => {
   const activeMarketCt = totalMarketCt - suspendedMarketCt;
 
   const formatPercentage = (value: number) => {
+    if (totalMarketCt === 0) return '0.0';
     return ((value / totalMarketCt) * 100).toFixed(PERCENTAGE_DECIMAL_CT);
   };
 
@@ -75,7 +76,7 @@ const StatCard: React.FC<{
       ) : (
         <>
           {value}
-          {percentage && <span className="stat-percentage"> ({percentage}%)</span>}
+          {!!percentage && <span className="stat-percentage"> ({percentage}%)</span>}
         </>
       )}
     </div>
