@@ -203,8 +203,11 @@ export class MarketService {
     }
 
     if (filters.search) {
-      query += ' AND (p.name LIKE ? OR p.team_nickname LIKE ?)';
-      params.push(`%${filters.search}%`, `%${filters.search}%`);
+      // Added team_abbr to search
+      // Will still not show results for things like "GSW - Warriors" since that search combines team names and
+      // team abbreviations but leaving that for now
+      query += ' AND (p.name LIKE ? OR p.team_nickname LIKE ? OR p.team_abbr LIKE ?)';
+      params.push(`%${filters.search}%`, `%${filters.search}%`, `%${filters.search}%`);
     }
 
     query += ' ORDER BY p.name, st.name';
