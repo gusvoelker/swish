@@ -1,0 +1,13 @@
+node_modules
+dist
+.eslintcache
+cdk.out
+cdk.context.json
+.infrastructure/*.pem
+**/env
+**/*.env
+**/*.env.*
+**/*.env
+.private
+coverage
+*.log
