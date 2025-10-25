@@ -43,6 +43,13 @@ router.put('/:id/suspension', async (req, res) => {
       });
     }
 
+    if (suspended === undefined) {
+      return res.status(400).json({
+        success: false,
+        error: "Body must have required property 'suspended'",
+      });
+    }
+
     if (suspended !== null && typeof suspended !== 'boolean') {
       return res.status(400).json({
         success: false,
