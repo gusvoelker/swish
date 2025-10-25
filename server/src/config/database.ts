@@ -1,5 +1,5 @@
-import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
+import mysql from 'mysql2/promise';
 
 dotenv.config({ path: '../../.env' });
 
@@ -8,7 +8,7 @@ export const dbConfig = {
   port: parseInt(process.env.DB_PORT || '3306'),
   user: process.env.DB_USER || 'interview',
   password: process.env.DB_PASSWORD || 'test',
-  database: process.env.DB_NAME || 'interview_test'
+  database: process.env.DB_NAME || 'interview_test',
 };
 
 export const getConnection = async (maxRetries = 10, retryDelayMs = 2000) => {
@@ -29,7 +29,7 @@ export const getConnection = async (maxRetries = 10, retryDelayMs = 2000) => {
       }
 
       // Wait before retrying
-      await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
     }
   }
 
@@ -42,6 +42,6 @@ export const getPool = () => {
     ...dbConfig,
     waitForConnections: true,
     connectionLimit: 10,
-    queueLimit: 0
+    queueLimit: 0,
   });
 };

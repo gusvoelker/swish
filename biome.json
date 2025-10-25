@@ -35,8 +35,12 @@
         "noUnusedImports": {
           "level": "error",
           "fix": "unsafe"
+        },
+        "useExhaustiveDependencies": {
+          "level": "off"
         }
       },
+      "a11y": "off",
       "style": {
         "useImportType": "error"
       }

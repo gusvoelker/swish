@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { Filters, FilterOptions } from '../types';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../services/api';
+import type { FilterOptions, Filters } from '../types';
 
 interface Props {
   filters: Filters;
@@ -11,7 +12,7 @@ export const MarketFilters: React.FC<Props> = ({ filters, onFiltersChange }) => 
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
     positions: [],
     statTypes: [],
-    suspensionStatuses: []
+    suspensionStatuses: [],
   });
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export const MarketFilters: React.FC<Props> = ({ filters, onFiltersChange }) => 
   const handleFilterChange = (key: keyof Filters, value: string) => {
     onFiltersChange({
       ...filters,
-      [key]: value
+      [key]: value,
     });
   };
 
@@ -39,47 +40,44 @@ export const MarketFilters: React.FC<Props> = ({ filters, onFiltersChange }) => 
       <h3>Filters</h3>
 
       <div className="filters-grid">
-
         {/* TODO: Candidate needs to implement player/team search functionality */}
 
         {/* Position Filter */}
         <div className="filter-group">
-          <label className="form-label">
-            Position:
-          </label>
+          <label className="form-label">Position:</label>
           <select
             value={filters.position}
             onChange={(e) => handleFilterChange('position', e.target.value)}
             className="form-select"
           >
             <option value="">All Positions</option>
-            {filterOptions.positions.map(position => (
-              <option key={position} value={position}>{position}</option>
+            {filterOptions.positions.map((position) => (
+              <option key={position} value={position}>
+                {position}
+              </option>
             ))}
           </select>
         </div>
 
         {/* Stat Type Filter */}
         <div className="filter-group">
-          <label className="form-label">
-            Stat Type:
-          </label>
+          <label className="form-label">Stat Type:</label>
           <select
             value={filters.statType}
             onChange={(e) => handleFilterChange('statType', e.target.value)}
             className="form-select"
           >
             <option value="">All Stats</option>
-            {filterOptions.statTypes.map(statType => (
-              <option key={statType} value={statType}>{statType}</option>
+            {filterOptions.statTypes.map((statType) => (
+              <option key={statType} value={statType}>
+                {statType}
+              </option>
             ))}
           </select>
         </div>
 
         <div className="filter-group">
-          <label className="form-label">
-            Market Status:
-          </label>
+          <label className="form-label">Market Status:</label>
           <select
             value={filters.suspensionStatus}
             onChange={(e) => handleFilterChange('suspensionStatus', e.target.value)}
@@ -90,7 +88,6 @@ export const MarketFilters: React.FC<Props> = ({ filters, onFiltersChange }) => 
             <option value="suspended">Suspended</option>
           </select>
         </div>
-
       </div>
     </div>
   );
