@@ -80,7 +80,7 @@ export class MarketService {
       market.under_odds,
       market.over_odds,
       market.push_odds,
-    ].some((p) => p >= 0.4);
+    ].some((p) => p > 0.4);
 
     return !hasValidProbability;
   }
