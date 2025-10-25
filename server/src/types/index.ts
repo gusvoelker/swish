@@ -68,3 +68,7 @@ export interface AlternatesJsonItem {
   overOdds: number;
   pushOdds: number;
 }
+
+export interface UpdateSuspensionBody {
+  suspended: boolean | null;
+}

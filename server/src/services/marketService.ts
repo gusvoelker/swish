@@ -1,3 +1,4 @@
+import type { ResultSetHeader } from 'mysql2';
 import { getPool } from '../config/database';
 import type { MarketWithDetails } from '../types';
 
@@ -126,29 +127,20 @@ export class MarketService {
     return await this.computeSuspensionStatus(market);
   }
 
-  // TODO: Candidate needs to implement this method
-  async updateManualSuspension(marketId: number, _suspended: boolean): Promise<boolean> {
-    try {
-      const query = `
+  // Update manual suspension for a market
+  async updateManualSuspension(marketId: number, suspended: boolean | null): Promise<boolean> {
+    // I removed the parameterization of updated_at since I was just going to set it as the current time anyways
+    // If there was a need to let the client specify the updated_at time, I would add it back as a parameter in the query and the function
+    const query = `
         UPDATE markets
-        SET manual_suspension = ?, updated_at = ?
+        SET manual_suspension = ?, updated_at = NOW()
         WHERE id = ?
       `;
 
-      // TODO: Execute the query with the correct parameters
-      // Hint: valid suspepension values are 0, 1 or NULL
-      const [_result] = await pool.execute(query, [
-        ,
-        ,
-        /* TODO: suspended value */ /* TODO: Set updated_at timestamp */ marketId,
-      ]);
+    const [result] = await pool.execute<ResultSetHeader>(query, [suspended, marketId]);
 
-      // TODO: Return true if the update was successful, false otherwise
-      return /* TODO: Check if update was successful */;
-    } catch (error) {
-      console.error('Error updating manual suspension:', error);
-      throw new Error('Failed to update manual suspension');
-    }
+    // Check if the update was successful by verifying affectedRows
+    return result.affectedRows > 0;
   }
 
   async getFilteredMarkets(filters: {

@@ -1,5 +1,6 @@
 import express from 'express';
 import { MarketService } from '../services/marketService';
+import type { UpdateSuspensionBody } from '../types';
 
 const router = express.Router();
 const marketService = new MarketService();
@@ -30,17 +31,43 @@ router.get('/filterOptions', async (_req, res) => {
 });
 
 // PUT /api/markets/:id/suspension - Update manual suspension
-// TODO: Candidate needs to implement this endpoint
 router.put('/:id/suspension', async (req, res) => {
   try {
-    const _marketId = parseInt(req.params.id, 10);
-    const { _suspended } = req.body;
+    const marketId = parseInt(req.params.id, 10);
+    const { suspended } = req.body as UpdateSuspensionBody;
 
-    // MISSING IMPLEMENTATION - Candidate task
+    if (Number.isNaN(marketId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid market ID',
+      });
+    }
 
-    res.status(501).json({
-      success: false,
-      error: 'Manual suspension update not implemented',
+    if (suspended !== null && typeof suspended !== 'boolean') {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid suspension value. Must be boolean or null.',
+      });
+    }
+
+    const success = await marketService.updateManualSuspension(marketId, suspended);
+
+    if (!success) {
+      return res.status(404).json({
+        success: false,
+        error: 'Market not found',
+      });
+    }
+
+    // Including the data property even though it is not being used on the client
+    // It makes the API self documenting about what was changed and the payload is small to not affect performance
+    res.json({
+      success: true,
+      message: 'Manual suspension updated successfully',
+      data: {
+        marketId,
+        suspended,
+      },
     });
   } catch (error) {
     console.error('Error updating manual suspension:', error);
