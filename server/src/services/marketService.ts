@@ -1,4 +1,4 @@
-import type { ResultSetHeader } from 'mysql2';
+import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { getPool } from '../config/database';
 import type { MarketWithDetails } from '../types';
 
@@ -137,10 +137,37 @@ export class MarketService {
         WHERE id = ?
       `;
 
-    const [result] = await pool.execute<ResultSetHeader>(query, [suspended, marketId]);
+    const suspendedValue = suspended === null ? null : suspended ? 1 : 0;
 
-    // Check if the update was successful by verifying affectedRows
-    return result.affectedRows > 0;
+    const [result] = await pool.execute<ResultSetHeader>(query, [suspendedValue, marketId]);
+
+    /**
+      I previously had this as the check return result.affectedRows > 0; and while this was simpler result.affectedRows
+      will be 0 even if a row is matched if it is not updated.
+
+      This means that a repeated toggle of this call could potentially lead to 404 not found errors even though the row exists.
+
+      If the client sends a request to update the manual suspension status of a market that is already in the desired state, 
+      it should return true since the end result is what the client wants.
+
+      I am including a check for the existence of a row before failing. There is no performance hit if there is a row is changed (most likely result),
+      and only a minimal one if there isn't.
+
+      An alternative more performant solution would be to use the ResultSetHeader.info property which is a string that looks like this: "Rows matched: 1  Changed: 1  Warnings: 0"
+      Which could then be parsed like so:
+        const match = /Rows matched:\s+(\d+)/.exec(result.info || '');
+        const rowsMatched = match ? Number(match[1]) : 0;
+      The downside of this is that it is reliant on something we don't control which is why I am opting for the first solution.
+
+    */
+    if (result.affectedRows > 0) {
+      return true;
+    }
+
+    const marketExistsQuery = 'SELECT 1 FROM markets WHERE id = ? LIMIT 1';
+    const [rows] = await pool.execute<RowDataPacket[]>(marketExistsQuery, [marketId]);
+
+    return rows.length > 0;
   }
 
   async getFilteredMarkets(filters: {
