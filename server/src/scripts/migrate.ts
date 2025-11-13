@@ -61,7 +61,7 @@ async function migrate() {
         (100, 'points'),
         (102, 'assists'),
         (103, 'rebounds'),
-        (104, 'steals')`
+        (104, 'steals')`,
     ];
 
     for (const migration of migrations) {
@@ -70,7 +70,9 @@ async function migrate() {
 
     // Create index separately with error handling (MySQL doesn't support CREATE INDEX IF NOT EXISTS)
     try {
-      await connection.execute('CREATE INDEX idx_alternates_player_stat ON alternates(player_id, stat_type_id)');
+      await connection.execute(
+        'CREATE INDEX idx_alternates_player_stat ON alternates(player_id, stat_type_id)'
+      );
       console.log('Index created successfully');
     } catch (error: any) {
       if (error.code === 'ER_DUP_KEYNAME') {
@@ -81,7 +83,6 @@ async function migrate() {
     }
 
     console.log('Migrations completed successfully!');
-
   } catch (error) {
     console.error('Migration failed:', error);
     throw error;

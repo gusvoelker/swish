@@ -1,5 +1,5 @@
-import React from 'react';
-import { Market } from '../types';
+import type React from 'react';
+import type { Market } from '../types';
 
 interface Props {
   markets: Market[];
@@ -19,7 +19,6 @@ export const MarketTable: React.FC<Props> = ({ markets, onToggleSuspension, load
   const getSuspensionDisplay = (market: Market) => {
     return market.is_suspended ? 'Suspended' : 'Released';
   };
-
 
   const getToggleButtonText = (market: Market) => {
     if (market.manual_suspension !== null) {
@@ -46,40 +45,28 @@ export const MarketTable: React.FC<Props> = ({ markets, onToggleSuspension, load
         </thead>
         <tbody>
           {markets.map((market) => (
-            <tr
-              key={market.id}
-              className="table-row"
-            >
-              <td className="table-cell player-name">
-                {market.player_name}
-              </td>
+            <tr key={market.id} className="table-row">
+              <td className="table-cell player-name">{market.player_name}</td>
               <td className="table-cell">
                 {market.team_abbr} - {market.team_nickname}
               </td>
               <td className="table-cell">
-                <span className="badge badge-position">
-                  {market.position}
-                </span>
+                <span className="badge badge-position">{market.position}</span>
               </td>
-              <td className="table-cell stat-type">
-                {market.stat_type_name}
-              </td>
-              <td className="table-cell center bold">
-                {market.line}
-              </td>
+              <td className="table-cell stat-type">{market.stat_type_name}</td>
+              <td className="table-cell center bold">{market.line}</td>
+              <td className="table-cell center">{market.low_line}</td>
+              <td className="table-cell center">{market.high_line}</td>
               <td className="table-cell center">
-                {market.low_line}
-              </td>
-              <td className="table-cell center">
-                {market.high_line}
-              </td>
-              <td className="table-cell center">
-                <span className={`badge ${market.is_suspended ? 'badge-suspended' : 'badge-released'}`}>
+                <span
+                  className={`badge ${market.is_suspended ? 'badge-suspended' : 'badge-released'}`}
+                >
                   {getSuspensionDisplay(market)}
                 </span>
               </td>
               <td className="table-cell center">
                 <button
+                  type="button"
                   onClick={() => onToggleSuspension(market.id)}
                   className={`btn btn-small ${
                     market.manual_suspension !== null

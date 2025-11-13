@@ -1,7 +1,7 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 import { getConnection } from '../config/database';
-import { PropsJsonItem, AlternatesJsonItem } from '../types';
+import type { AlternatesJsonItem, PropsJsonItem } from '../types';
 
 async function seed() {
   const connection = await getConnection();
@@ -14,7 +14,9 @@ async function seed() {
     const alternatesPath = path.join(__dirname, '../../../database/alternates.json');
 
     const propsData: PropsJsonItem[] = JSON.parse(fs.readFileSync(propsPath, 'utf8'));
-    const alternatesData: AlternatesJsonItem[] = JSON.parse(fs.readFileSync(alternatesPath, 'utf8'));
+    const alternatesData: AlternatesJsonItem[] = JSON.parse(
+      fs.readFileSync(alternatesPath, 'utf8')
+    );
 
     // Clear existing data
     await connection.execute('SET FOREIGN_KEY_CHECKS = 0');
@@ -25,7 +27,7 @@ async function seed() {
 
     // Extract unique players
     const players = new Map();
-    propsData.forEach(item => {
+    propsData.forEach((item) => {
       if (!players.has(item.playerId)) {
         players.set(item.playerId, {
           id: item.playerId,
@@ -33,7 +35,7 @@ async function seed() {
           team_id: item.teamId,
           team_nickname: item.teamNickname,
           team_abbr: item.teamAbbr,
-          position: item.position
+          position: item.position,
         });
       }
     });
@@ -42,7 +44,14 @@ async function seed() {
     for (const player of players.values()) {
       await connection.execute(
         'INSERT INTO players (id, name, team_id, team_nickname, team_abbr, position) VALUES (?, ?, ?, ?, ?, ?)',
-        [player.id, player.name, player.team_id, player.team_nickname, player.team_abbr, player.position]
+        [
+          player.id,
+          player.name,
+          player.team_id,
+          player.team_nickname,
+          player.team_abbr,
+          player.position,
+        ]
       );
     }
 
@@ -66,7 +75,6 @@ async function seed() {
     console.log(`Inserted ${players.size} players`);
     console.log(`Inserted ${propsData.length} markets`);
     console.log(`Inserted ${alternatesData.length} alternates`);
-
   } catch (error) {
     console.error('Seeding failed:', error);
     throw error;

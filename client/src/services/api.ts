@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Market, FilterOptions } from '../types';
+import type { FilterOptions, Market } from '../types';
 
 const API_BASE_URL = '/api';
 
@@ -14,10 +14,10 @@ export const api = {
     return response.data.data;
   },
 
-  async updateManualSuspension(marketId: number, suspended: boolean): Promise<boolean> {
+  async updateManualSuspension(marketId: number, suspended: boolean | null): Promise<boolean> {
     const response = await axios.put(`${API_BASE_URL}/markets/${marketId}/suspension`, {
-      suspended
+      suspended,
     });
     return response.data.success;
-  }
+  },
 };

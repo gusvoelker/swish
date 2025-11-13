@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS alternates (
   over_odds DECIMAL(5,3) NOT NULL,
   push_odds DECIMAL(5,3) NOT NULL,
   FOREIGN KEY (player_id) REFERENCES players(id),
-  FOREIGN KEY (stat_type_id) REFERENCES stat_types(id)
+  FOREIGN KEY (stat_type_id) REFERENCES stat_types(id),
+  INDEX idx_alternates_player_stat_line (player_id, stat_type_id, line)
 );
 
 -- Insert stat types

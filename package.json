@@ -16,13 +16,25 @@
     "docker:down": "docker-compose down",
     "docker:verify": "docker ps | grep swish_mysql || echo 'MySQL container not running. Run: npm run docker:up'",
     "setup": "npm run docker:up && npx wait-on tcp:localhost:3306 --timeout 30000 && npm run install:all",
-    "verify": "npm run docker:verify && echo 'Checking Node version...' && node --version && echo 'Setup verification complete!'"
+    "verify": "npm run docker:verify && echo 'Checking Node version...' && node --version && echo 'Setup verification complete!'",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint --write .",
+    "lint:check": "biome lint .",
+    "check": "biome check --write ."
   },
   "devDependencies": {
+    "@biomejs/biome": "2.2.7",
     "concurrently": "^8.2.2",
     "wait-on": "^7.2.0"
   },
-  "keywords": ["react", "node", "typescript", "mysql", "assessment"],
+  "keywords": [
+    "react",
+    "node",
+    "typescript",
+    "mysql",
+    "assessment"
+  ],
   "author": "Swish Analytics",
   "license": "MIT"
 }

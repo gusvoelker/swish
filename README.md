@@ -1,5 +1,3 @@
-# Swish Analytics - Fullstack Assessment Setup
-
 ## Introduction
 
 This skeleton project displays NBA player betting markets. **For assessment instructions, see [CANDIDATE_BRIEF.md](./CANDIDATE_BRIEF.md).**

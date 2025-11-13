@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Market, Filters } from '../types';
+import { useEffect, useState } from 'react';
 import { api } from '../services/api';
+import type { Filters, Market } from '../types';
 
 export const useMarkets = () => {
   const [markets, setMarkets] = useState<Market[]>([]);
@@ -13,9 +13,9 @@ export const useMarkets = () => {
       setError(null);
 
       // Remove empty filter values
-      const cleanFilters = filters ? Object.fromEntries(
-        Object.entries(filters).filter(([_, value]) => value && value !== '')
-      ) : {};
+      const cleanFilters = filters
+        ? Object.fromEntries(Object.entries(filters).filter(([_, value]) => value && value !== ''))
+        : {};
 
       const result = await api.getMarkets(cleanFilters);
       setMarkets(result.data);
@@ -29,7 +29,7 @@ export const useMarkets = () => {
 
   // Handle manual suspension override toggle
   const toggleSuspension = async (marketId: number) => {
-    const market = markets.find(m => m.id === marketId);
+    const market = markets.find((m) => m.id === marketId);
     if (!market) return;
 
     try {
@@ -49,13 +49,13 @@ export const useMarkets = () => {
       }
 
       // Update UI immediately (optimistic update)
-      setMarkets(prevMarkets =>
-        prevMarkets.map(m =>
+      setMarkets((prevMarkets) =>
+        prevMarkets.map((m) =>
           m.id === marketId
             ? {
                 ...m,
                 manual_suspension: newManualSuspension,
-                is_suspended: newSuspendedState
+                is_suspended: newSuspendedState,
               }
             : m
         )
@@ -69,17 +69,16 @@ export const useMarkets = () => {
       } else {
         await api.updateManualSuspension(marketId, Boolean(newManualSuspension));
       }
-
     } catch (err) {
       console.error('Error updating manual override:', err);
       // Revert optimistic update on error
-      setMarkets(prevMarkets =>
-        prevMarkets.map(m =>
+      setMarkets((prevMarkets) =>
+        prevMarkets.map((m) =>
           m.id === marketId
             ? {
                 ...m,
                 manual_suspension: market.manual_suspension,
-                is_suspended: market.is_suspended
+                is_suspended: market.is_suspended,
               }
             : m
         )
@@ -96,6 +95,6 @@ export const useMarkets = () => {
     loading,
     error,
     fetchMarkets,
-    toggleSuspension
+    toggleSuspension,
   };
 };

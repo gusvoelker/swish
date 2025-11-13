@@ -1,6 +1,6 @@
-import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import express from 'express';
 import marketRoutes from './routes/markets';
 
 dotenv.config({ path: '../.env' });
@@ -16,7 +16,7 @@ app.use(express.json());
 app.use('/api/markets', marketRoutes);
 
 // Health check
-app.get('/health', (req, res) => {
+app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
